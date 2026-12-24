@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SafePath | PCSHSL</title>
+<style>
+:root{--navy:#174a78;--blue:#286da5;--bg:#f3f6fa;--ink:#203044;--muted:#728198;--line:#e3eaf1;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif}
+header{background:linear-gradient(110deg,#17436d,#286da5);color:white;padding:25px max(20px,calc((100% - 1120px)/2))}
+header h1{margin:0;font-size:26px}header p{margin:6px 0 0;color:#dbeaf7}
+main{max-width:1120px;margin:22px auto;padding:0 18px}
+nav{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:18px}
+nav button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:12px 15px;font-weight:700;cursor:pointer}
+nav button.active{background:var(--navy);color:white;border-color:var(--navy)}
+.page{display:none}.page.active{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:20px;margin-bottom:16px;box-shadow:0 4px 18px #153a5a08}
+h2{font-size:19px;margin:0 0 15px}.muted{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:13px}
+.stat{background:#edf5fc;border-radius:14px;padding:17px}.stat span{font-size:14px}.stat strong{display:block;color:var(--navy);font-size:29px;margin-top:3px}
+.places{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
+.place{padding:13px;background:#f1f5f9;border-radius:11px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}
+label{display:block;font-size:14px;font-weight:650;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cfd9e4;border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
+textarea{min-height:85px}
+.primary,.secondary,.danger{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer;margin-top:12px}
+.primary{background:var(--blue);color:white}.secondary{background:#edf3f8;color:var(--navy)}.danger{background:#fff0f1;color:#b94b56}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:620px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted)}
+.pill{background:#e8f6ee;color:#25845a;border-radius:30px;padding:4px 9px;font-size:12px}
+.result{padding:14px;background:#f2f7fb;border-radius:11px;margin-top:12px}
+.notice{background:#fff8e7;border:1px solid #f1dfb4;border-radius:11px;padding:12px;font-size:13px;margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:600px){header{padding:20px}header h1{font-size:22px}nav button{flex:1;padding:10px 7px;font-size:13px}.card{padding:15px}}
+</style></head><body>
+<header><h1>SafePath | PCSHSL</h1><p>ระบบค้นหาและจัดการเส้นทางภายในโรงเรียน</p></header>
+<main>
+<nav>
+<button class="active" data-page="home">⌂ หน้าหลัก</button><button data-page="search">➜ ค้นหาเส้นทาง</button><button data-page="manage">＋ จัดการเส้นทาง</button><button data-page="issues">⚑ แจ้งปัญหา</button><button data-page="reports">▤ รายงาน</button>
+</nav>
+<section id="home" class="page active">
+<div class="card"><h2>ยินดีต้อนรับสู่ SafePath</h2><p class="muted">ช่วยค้นหาเส้นทางภายในโรงเรียน พร้อมข้อมูลระยะทางและสภาพเส้นทาง</p>
+<div class="stats"><div class="stat"><span>สถานที่</span><strong id="placeCount">23</strong></div><div class="stat"><span>เส้นทางที่บันทึก</span><strong id="routeCount">27</strong></div><div class="stat"><span>รายงานปัญหา</span><strong id="issueCount">0</strong></div></div></div>
+<div class="card"><h2>สถานที่ภายในโรงเรียน</h2><div class="places" id="placeGrid"></div></div>
+<div class="card"><h2>เกี่ยวกับระบบ</h2><p class="muted">SafePath ช่วยให้ค้นหาเส้นทางและตรวจสอบข้อมูลเบื้องต้นภายในโรงเรียนได้สะดวกขึ้น</p><div class="notice">เวอร์ชันนี้เป็น UI Only สำหรับทดลองหน้าตาและการทำงาน ข้อมูลที่แก้ไขจะอยู่ในหน้านี้ชั่วคราว และไม่ซิงก์ข้ามอุปกรณ์</div></div>
+</section>
+<section id="search" class="page"><div class="card"><h2>ค้นหาเส้นทาง</h2><div class="grid"><div><label>จุดเริ่มต้น</label><select id="start"></select></div><div><label>จุดหมาย</label><select id="end"></select></div></div><button class="primary" id="searchBtn">ค้นหาเส้นทาง</button><div id="searchOutput"></div></div></section>
+<section id="manage" class="page"><div class="card"><h2>เพิ่มเส้นทางใหม่</h2><div class="grid"><div><label>จุดเริ่มต้น</label><select id="addStart"></select></div><div><label>จุดหมาย</label><select id="addEnd"></select></div><div><label>ระยะทาง (เมตร)</label><input id="meters" type="number" min="1" placeholder="เช่น 120"></div><div><label>สภาพเส้นทาง</label><select id="condition"><option>ปกติ</option><option>ชำรุด</option><option>ลื่น</option><option>กำลังก่อสร้าง</option></select></div><div><label>สิ่งกีดขวาง</label><select id="obstacle"><option>ไม่มี</option><option>มี</option></select></div><div><label>แสงสว่าง</label><select id="light"><option>เพียงพอ</option><option>ไม่เพียงพอ</option></select></div></div><button class="primary" id="addBtn">บันทึกเส้นทาง</button></div>
+<div class="card"><h2>ช่วงเส้นทางที่บันทึก <span class="muted" id="countText">(27 รายการ)</span></h2><div class="tablewrap"><table><thead><tr><th>ช่วงทาง</th><th>ระยะ</th><th>สภาพ</th><th>สิ่งกีดขวาง</th><th></th></tr></thead><tbody id="routeTable"></tbody></table></div></div></section>
+<section id="issues" class="page"><div class="card"><h2>แจ้งปัญหาเส้นทาง</h2><label>สถานที่/ช่วงเส้นทาง</label><select id="issueLoc"></select><label>ประเภทปัญหา</label><select id="issueKind"><option>พื้นทางชำรุด</option><option>มีสิ่งกีดขวาง</option><option>แสงสว่างไม่เพียงพอ</option><option>น้ำขัง/พื้นลื่น</option><option>อื่น ๆ</option></select><label>รายละเอียด</label><textarea id="issueDesc" placeholder="อธิบายปัญหาที่พบ"></textarea><label>ชื่อผู้แจ้ง (ไม่บังคับ)</label><input id="issueName" placeholder="ชื่อหรือเว้นว่างได้"><button class="primary" id="sendIssue">ส่งรายงานปัญหา</button><p id="issueMsg" class="muted"></p></div></section>
+<section id="reports" class="page"><div class="card"><h2>รายงานปัญหาที่ได้รับ</h2><div class="tablewrap"><table><thead><tr><th>วันที่</th><th>สถานที่</th><th>ประเภท</th><th>รายละเอียด</th><th>ผู้แจ้ง</th><th>สถานะ</th></tr></thead><tbody id="issueTable"><tr><td colspan="6">ยังไม่มีรายงานปัญหา</td></tr></tbody></table></div></div></section>
+</main><footer>SafePath PCSHSL · UI Only</footer>
+<script>
+const places=["ป้อมยาม", "กิจการนักเรียน", "ตึกอำนวยการ", "ตึกวิทย์", "หอสมุด", "ตึกสี่ชั้น", "สนามบาส", "ที่จอดรถ", "ห้องดนตรี", "โรงยิม", "หอประชุม", "ห้อง STEM", "สนามฟุตซอล", "หอ 1", "หอ 2", "หอ 3", "หอ 4", "หอ 5", "หอ 6", "สหกรณ์", "คาเฟ่", "shop", "โรงอาหาร"];
+let routes=[["ป้อมยาม", "สนามบาส", 164], ["ป้อมยาม", "กิจการนักเรียน", 92], ["ตึกอำนวยการ", "ตึกวิทย์", 28], ["ตึกอำนวยการ", "ตึกสี่ชั้น", 37], ["ตึกสี่ชั้น", "หอสมุด", 45], ["ตึกวิทย์", "หอสมุด", 39], ["ที่จอดรถ", "สนามบาส", 74], ["หอประชุม", "ห้องดนตรี", 128], ["หอประชุม", "โรงยิม", 92], ["หอประชุม", "ห้อง STEM", 40], ["โรงอาหาร", "สนามฟุตซอล", 258], ["โรงอาหาร", "หอ 5", 157], ["ตึกสี่ชั้น", "โรงอาหาร", 122], ["หอ 2", "หอ 3", 48], ["หอ 1", "หอ 2", 38], ["หอ 1", "หอ 3", 49], ["หอ 1", "หอ 4", 184], ["หอ 3", "หอ 5", 147], ["หอ 4", "หอ 5", 35], ["หอ 4", "หอ 6", 30], ["หอ 5", "หอ 6", 35], ["หอ 5", "shop", 81], ["ตึกสี่ชั้น", "shop", 129], ["ตึกสี่ชั้น", "สหกรณ์", 34], ["ตึกสี่ชั้น", "คาเฟ่", 49], ["หอ 5", "สหกรณ์", 168], ["หอ 5", "คาเฟ่", 151]].map((r,i)=>({id:i+1,from:r[0],to:r[1],distance:r[2],condition:"ปกติ",obstacle:"ไม่มี"}));
+let issues=[];
+const $=id=>document.getElementById(id);
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function selectOptions(id,arr){$(id).innerHTML=arr.map(x=>`<option>${safe(x)}</option>`).join("");}
+function refresh(){
+ $("placeCount").textContent=places.length;$("routeCount").textContent=routes.length;$("issueCount").textContent=issues.length;
+ $("placeGrid").innerHTML=places.map(p=>`<div class="place">${safe(p)}</div>`).join("");
+ $("routeTable").innerHTML=routes.map(r=>`<tr><td>${safe(r.from)} ↔ ${safe(r.to)}</td><td>${r.distance} ม.</td><td><span class="pill">${safe(r.condition)}</span></td><td>${safe(r.obstacle)}</td><td><button class="danger" data-remove="${r.id}">ลบ</button></td></tr>`).join("");
+ $("countText").textContent=`(${routes.length} รายการ)`;
+ $("issueTable").innerHTML=issues.length?issues.map(i=>`<tr><td>${i.date}</td><td>${safe(i.loc)}</td><td>${safe(i.kind)}</td><td>${safe(i.desc)}</td><td>${safe(i.name||"-")}</td><td>รอตรวจสอบ</td></tr>`).join(""):'<tr><td colspan="6">ยังไม่มีรายงานปัญหา</td></tr>';
+}
+["start","end","addStart","addEnd","issueLoc"].forEach(id=>selectOptions(id,places));
+$("end").selectedIndex=1;$("addEnd").selectedIndex=1;
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.page).classList.add("active");});
+$("searchBtn").onclick=()=>{
+ const s=$("start").value,t=$("end").value;if(s===t){$("searchOutput").innerHTML='<div class="result">กรุณาเลือกจุดเริ่มต้นและจุดหมายให้ต่างกัน</div>';return;}
+ let d={},prev={},seen=new Set();places.forEach(p=>d[p]=Infinity);d[s]=0;
+ while(true){let u=null;for(let p of places)if(!seen.has(p)&&(u===null||d[p]<d[u]))u=p;if(u===null||d[u]===Infinity||u===t)break;seen.add(u);
+ for(let r of routes){let v=r.from===u?r.to:r.to===u?r.from:null;if(v&&!seen.has(v)&&d[u]+r.distance<d[v]){d[v]=d[u]+r.distance;prev[v]=u;}}}
+ if(!Number.isFinite(d[t])){$("searchOutput").innerHTML='<div class="result">ยังไม่มีเส้นทางเชื่อมต่อระหว่างสถานที่นี้</div>';return;}
+ let path=[t],cur=t;while(cur!==s){cur=prev[cur];if(!cur)break;path.unshift(cur);}
+ $("searchOutput").innerHTML=`<div class="result"><b>เส้นทางที่แนะนำ</b><p>${path.map(safe).join(" → ")}</p><b>ระยะทางรวม ${d[t]} เมตร</b></div>`;
+};
+$("addBtn").onclick=()=>{let a=$("addStart").value,b=$("addEnd").value,n=Number($("meters").value);if(a===b||!Number.isFinite(n)||n<=0){alert("กรุณาเลือกสถานที่ต่างกันและกรอกระยะทางให้ถูกต้อง");return;}routes.push({id:Date.now(),from:a,to:b,distance:n,condition:$("condition").value,obstacle:$("obstacle").value});$("meters").value="";refresh();alert("เพิ่มเส้นทางในตัวอย่างแล้ว");};
+$("routeTable").onclick=e=>{let id=Number(e.target.dataset.remove);if(id&&confirm("ลบเส้นทางนี้จากตัวอย่างใช่ไหม?")){routes=routes.filter(r=>r.id!==id);refresh();}};
+$("sendIssue").onclick=()=>{let desc=$("issueDesc").value.trim();if(!desc){alert("กรุณากรอกรายละเอียดปัญหา");return;}issues.unshift({date:new Date().toLocaleDateString("th-TH"),loc:$("issueLoc").value,kind:$("issueKind").value,desc,name:$("issueName").value});$("issueDesc").value="";$("issueName").value="";$("issueMsg").textContent="เพิ่มรายงานในตัวอย่างแล้ว";refresh();};
+refresh();
+</script></body></html>
